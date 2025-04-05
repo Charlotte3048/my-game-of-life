@@ -5,11 +5,8 @@
 using namespace Catch::Matchers;
 using namespace gol;
 
-TEST_CASE( "A test", "Example test" ) {
-  int a = 5;
-  REQUIRE( a < 6 );
-}
 
+// 1.1 
 TEST_CASE("Grid instantiation and basic operations", "[Grid]") {
   // 测试实例化
   Grid grid(5, 5);
@@ -44,3 +41,22 @@ TEST_CASE("Grid instantiation and basic operations", "[Grid]") {
   REQUIRE_THROWS(grid.getCell(5, 0));
   REQUIRE_THROWS(grid.setCell(0, 5, true));
 }
+
+
+// 1.2
+TEST_CASE("Grid random initialization", "[Grid]") {
+  // 测试活细胞数量是否正确
+  Grid grid(5, 5, 5, 42);  // 使用固定种子以确保可重复性
+  REQUIRE(grid.countAliveCells() == 5);
+
+  // 测试活细胞数量超过网格大小时是否抛出异常
+  REQUIRE_THROWS(Grid(5, 5, 26));  // 5x5 网格最多 25 个细胞
+
+  // 测试随机性：多次初始化应该产生不同模式
+  Grid grid1(5, 5, 5, 42);  // 种子 42
+  Grid grid2(5, 5, 5, 42);  // 相同种子，应该相同
+  Grid grid3(5, 5, 5, 43);  // 不同种子，应该不同
+  REQUIRE(grid1.isEqual(grid2) == true);
+  REQUIRE(grid1.isEqual(grid3) == false);
+}
+

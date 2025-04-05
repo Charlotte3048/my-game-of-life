@@ -3,6 +3,8 @@
 
 #include <vector>
 #include <iostream>
+#include <stdexcept>
+#include <random>
 
 namespace gol {
 
@@ -10,6 +12,30 @@ class Grid {
 public:
     // 构造函数：初始化指定大小的网格，所有细胞初始为死（false）
     Grid(size_t rows, size_t cols) : rows_(rows), cols_(cols), grid_(rows * cols, false) {}
+
+    // 新构造函数：随机初始化指定数量的活细胞
+    Grid(size_t rows, size_t cols, size_t numAliveCells, unsigned int seed = std::random_device{}())
+        : rows_(rows), cols_(cols), grid_(rows * cols, false) {
+        if (numAliveCells > rows * cols) {
+            throw std::invalid_argument("Number of alive cells cannot exceed total number of cells");
+        }
+
+        // 使用 Mersenne Twister 随机数生成器
+        std::mt19937 gen(seed);
+        std::uniform_int_distribution<size_t> rowDist(0, rows_ - 1);
+        std::uniform_int_distribution<size_t> colDist(0, cols_ - 1);
+
+        // 随机设置 numAliveCells 个活细胞
+        size_t placed = 0;
+        while (placed < numAliveCells) {
+            size_t row = rowDist(gen);
+            size_t col = colDist(gen);
+            if (!getCell(row, col)) {  // 如果该位置还未被置为活
+                setCell(row, col, true);
+                ++placed;
+            }
+        }
+    }
 
     // 打印网格到屏幕，活细胞为 'o'，死细胞为 '-'
     void printGrid() const {
