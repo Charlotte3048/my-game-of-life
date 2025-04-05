@@ -1,0 +1,17 @@
+/workspaces/COMP0210Assignment2/build/CMakeFiles/edit_cache.dir
+/workspaces/COMP0210Assignment2/build/CMakeFiles/rebuild_cache.dir
+/workspaces/COMP0210Assignment2/build/GolLib/CMakeFiles/edit_cache.dir
+/workspaces/COMP0210Assignment2/build/GolLib/CMakeFiles/rebuild_cache.dir
+/workspaces/COMP0210Assignment2/build/GolLib/source/CMakeFiles/GameOfLifeLib.dir
+/workspaces/COMP0210Assignment2/build/GolLib/source/CMakeFiles/edit_cache.dir
+/workspaces/COMP0210Assignment2/build/GolLib/source/CMakeFiles/rebuild_cache.dir
+/workspaces/COMP0210Assignment2/build/app/CMakeFiles/GolSimulator.dir
+/workspaces/COMP0210Assignment2/build/app/CMakeFiles/GolStillLifeFinder.dir
+/workspaces/COMP0210Assignment2/build/app/CMakeFiles/edit_cache.dir
+/workspaces/COMP0210Assignment2/build/app/CMakeFiles/rebuild_cache.dir
+/workspaces/COMP0210Assignment2/build/test/CMakeFiles/GolTests.dir
+/workspaces/COMP0210Assignment2/build/test/CMakeFiles/edit_cache.dir
+/workspaces/COMP0210Assignment2/build/test/CMakeFiles/rebuild_cache.dir
+/workspaces/COMP0210Assignment2/build/benchmark/CMakeFiles/GolBenchmarks.dir
+/workspaces/COMP0210Assignment2/build/benchmark/CMakeFiles/edit_cache.dir
+/workspaces/COMP0210Assignment2/build/benchmark/CMakeFiles/rebuild_cache.dir

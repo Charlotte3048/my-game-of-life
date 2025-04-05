@@ -1,0 +1,1 @@
+/usr/bin/c++  -O3 CMakeFiles/GolSimulator.dir/GolSimulator.cpp.o -o ../bin/GolSimulator  ../GolLib/source/libGameOfLifeLib.a /usr/lib/gcc/aarch64-linux-gnu/11/libgomp.so /usr/lib/aarch64-linux-gnu/libpthread.a 
