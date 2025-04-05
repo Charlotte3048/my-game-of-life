@@ -5,50 +5,114 @@
 #include <iostream>
 #include <stdexcept>
 #include <random>
+#include <fstream>  // For file input/output
+#include <sstream>  // For string stream to parse file lines
+#include <string>   // For std::string
 
 namespace gol {
 
 class Grid {
 public:
-    // 构造函数：初始化指定大小的网格，所有细胞初始为死（false）
+    // Constructor: Initialize a grid with all cells dead
     Grid(size_t rows, size_t cols) : rows_(rows), cols_(cols), grid_(rows * cols, false) {}
 
-    // 新构造函数：随机初始化指定数量的活细胞
+    // Constructor: Initialize a grid with a specified number of random alive cells
     Grid(size_t rows, size_t cols, size_t numAliveCells, unsigned int seed = std::random_device{}())
         : rows_(rows), cols_(cols), grid_(rows * cols, false) {
         if (numAliveCells > rows * cols) {
             throw std::invalid_argument("Number of alive cells cannot exceed total number of cells");
         }
 
-        // 使用 Mersenne Twister 随机数生成器
+        // Use Mersenne Twister random number generator
         std::mt19937 gen(seed);
         std::uniform_int_distribution<size_t> rowDist(0, rows_ - 1);
         std::uniform_int_distribution<size_t> colDist(0, cols_ - 1);
 
-        // 随机设置 numAliveCells 个活细胞
+        // Randomly set numAliveCells cells to alive
         size_t placed = 0;
         while (placed < numAliveCells) {
             size_t row = rowDist(gen);
             size_t col = colDist(gen);
-            if (!getCell(row, col)) {  // 如果该位置还未被置为活
+            if (!getCell(row, col)) {  // If the cell is not already alive
                 setCell(row, col, true);
                 ++placed;
             }
         }
     }
 
-    // 打印网格到屏幕，活细胞为 'o'，死细胞为 '-'
+    // Constructor: Initialize a grid from a file
+    Grid(const std::string& filename) {
+        std::ifstream file(filename);
+        if (!file.is_open()) {
+            throw std::runtime_error("Unable to open file: " + filename);
+        }
+
+        std::vector<std::vector<bool>> tempGrid;
+        std::string line;
+        size_t numCols = 0;
+        bool firstLine = true;
+
+        // Read the file line by line
+        while (std::getline(file, line)) {
+            std::istringstream iss(line);
+            std::vector<bool> row;
+            std::string cell;
+
+            // Parse each cell in the line
+            while (iss >> cell) {
+                if (cell == "o") {
+                    row.push_back(true);  // Alive cell
+                } else if (cell == "-") {
+                    row.push_back(false);  // Dead cell
+                } else {
+                    file.close();
+                    throw std::runtime_error("Invalid character in file: " + cell);
+                }
+            }
+
+            // Check if the number of columns is consistent across rows
+            if (firstLine) {
+                numCols = row.size();
+                firstLine = false;
+            } else if (row.size() != numCols) {
+                file.close();
+                throw std::runtime_error("Inconsistent number of columns in file");
+            }
+
+            tempGrid.push_back(row);
+        }
+
+        file.close();
+
+        if (tempGrid.empty()) {
+            throw std::runtime_error("File is empty: " + filename);
+        }
+
+        // Set the grid dimensions
+        rows_ = tempGrid.size();
+        cols_ = numCols;
+        grid_.resize(rows_ * cols_);
+
+        // Copy the temporary grid to the internal grid
+        for (size_t row = 0; row < rows_; ++row) {
+            for (size_t col = 0; col < cols_; ++col) {
+                setCell(row, col, tempGrid[row][col]);
+            }
+        }
+    }
+
+    // Print the grid to the screen
     void printGrid() const {
         for (size_t row = 0; row < rows_; ++row) {
             for (size_t col = 0; col < cols_; ++col) {
                 std::cout << (getCell(row, col) ? 'o' : '-') << ' ';
             }
-            std::cout << '\n'; // 每行末尾换行
+            std::cout << '\n';
         }
-        std::cout << std::endl; // 最后刷新缓冲区
+        std::cout << std::endl;
     }
 
-    // 获取指定细胞状态
+    // Get the state of a specific cell
     bool getCell(size_t row, size_t col) const {
         if (row >= rows_ || col >= cols_) {
             throw std::out_of_range("Grid index out of bounds");
@@ -56,7 +120,7 @@ public:
         return grid_[row * cols_ + col];
     }
 
-    // 设置指定细胞状态
+    // Set the state of a specific cell
     void setCell(size_t row, size_t col, bool state) {
         if (row >= rows_ || col >= cols_) {
             throw std::out_of_range("Grid index out of bounds");
@@ -64,7 +128,7 @@ public:
         grid_[row * cols_ + col] = state;
     }
 
-    // 计算活细胞总数
+    // Count the total number of alive cells
     size_t countAliveCells() const {
         size_t count = 0;
         for (bool cell : grid_) {
@@ -72,8 +136,8 @@ public:
         }
         return count;
     }
-    
-    // 检查两个网格是否相等
+
+    // Check if two grids are equal
     bool isEqual(const Grid& other) const {
         if (rows_ != other.rows_ || cols_ != other.cols_) {
             return false;
@@ -81,19 +145,16 @@ public:
         return grid_ == other.grid_;
     }
 
-    // 获取行数
+    // Get the number of rows
     size_t getRows() const { return rows_; }
 
-    // 获取列数
+    // Get the number of columns
     size_t getCols() const { return cols_; }
 
 private:
-    size_t rows_; // 网格行数
-    size_t cols_; // 网格列数
-    std::vector<bool> grid_; // 网格数据，使用一维向量存储二维网格
-
-
-
+    size_t rows_;              // Number of rows in the grid
+    size_t cols_;              // Number of columns in the grid
+    std::vector<bool> grid_;   // 1D vector storing the cell states
 };
 
 } // namespace gol
