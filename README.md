@@ -22,7 +22,7 @@ This section provides the commands and methods to build and run the project, inc
   - CMake (version 3.10 or higher)
   - A C++ compiler (e.g., `g++`)
   - `make` (for building the project)
-- **Dependencies**: None (the project uses the C++ Standard Library).
+- **Dependencies**: OpenMP (required for parallelization)
 
 Ensure you are working in the project root directory:
 ```bash
@@ -53,7 +53,7 @@ The project uses CMake to manage the build process. Follow these steps to build 
    This compiles the `GolLib` library, the `Golsimulator` application, and the tests. The `Golsimulator` executable will be placed in `build/bin/`.
 
 ### Step 3: Run the Golsimulator Application
-The `Golsimulator` application is a command-line tool that runs Game of Life simulations. It must be executed from the `build/bin/` directory because the file paths in the code are relative to this directory.
+The `Golsimulator` application is a command-line tool that runs Game of Life simulations. **It must be executed from the `build/bin/` directory because the file paths in the code are relative to this directory.**
 
 1. **Navigate to the Executable Directory**:
    ```bash

@@ -1,4 +1,5 @@
 #include "GameOfLife.h"
+#include <omp.h>
 
 namespace gol {
 
@@ -10,7 +11,7 @@ void GameOfLife::takeStep() {
     // Create a new grid for the next state with the same dimensions
     Grid nextGrid(currentGrid_.getRows(), currentGrid_.getCols());
 
-    // Iterate over each cell in the current grid
+    #pragma omp parallel for
     for (size_t row = 0; row < currentGrid_.getRows(); ++row) {
         for (size_t col = 0; col < currentGrid_.getCols(); ++col) {
             // Count the number of alive neighbors

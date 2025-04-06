@@ -1,4 +1,5 @@
 #include "GolGrid.h"
+#include "GameOfLife.h"
 #include <chrono>
 #include <iostream>
 #include <omp.h>
@@ -85,6 +86,42 @@ int main(int argc, char **argv)
         std::cout << t << " ";
     }
     std::cout << std::endl;
+
+    // Benchmark settings
+    const size_t rows = 1000;           // Large grid: 1000x1000
+    const size_t cols = 1000;
+    const size_t numAliveCells = 200000; // 20% of cells alive
+    const unsigned int seed = 42;       // Fixed seed for reproducibility
+    const int generations = 100;        // Number of generations to simulate
+
+    // Run benchmarks for each thread count
+    for (unsigned int threads : numThreads)
+    {
+        // Initialize the Game of Life with a random grid
+        gol::Grid grid(rows, cols, numAliveCells, seed);
+        gol::GameOfLife game(std::move(grid));
+
+        // Set the number of threads for OpenMP
+        omp_set_num_threads(threads);
+
+        // Create a benchmark instance
+        BenchmarkData benchmark("GameOfLife takeStep", threads);
+        benchmark.info = "Grid size: " + std::to_string(rows) + "x" +
+                         std::to_string(cols) + ", Generations: " +
+                         std::to_string(generations) +
+                         ", Initial alive cells: " + std::to_string(numAliveCells);
+
+        // Run the benchmark
+        benchmark.start();
+        for (int g = 0; g < generations; ++g)
+        {
+            game.takeStep();
+        }
+        benchmark.finish();
+
+        // Output the results
+        std::cout << benchmark;
+    }
 
     return 0;
 }
