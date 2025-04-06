@@ -151,6 +151,33 @@ public:
     // Get the number of columns
     size_t getCols() const { return cols_; }
 
+    // Count the number of alive neighbours for a cell at (row, col)
+    size_t countAliveNeighbours(size_t row, size_t col) const {
+        if (row >= rows_ || col >= cols_) {
+            throw std::out_of_range("Grid index out of bounds");
+        }
+
+        size_t count = 0;
+        // Check all 8 neighbouring positions
+        for (int dr = -1; dr <= 1; ++dr) {
+            for (int dc = -1; dc <= 1; ++dc) {
+                if (dr == 0 && dc == 0) {
+                    continue;  // Skip the cell itself
+                }
+                int newRow = static_cast<int>(row) + dr;
+                int newCol = static_cast<int>(col) + dc;
+                // Only count if the position is within the grid bounds
+                if (newRow >= 0 && newRow < static_cast<int>(rows_) &&
+                    newCol >= 0 && newCol < static_cast<int>(cols_)) {
+                    if (getCell(newRow, newCol)) {
+                        ++count;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+
 private:
     size_t rows_;              // Number of rows in the grid
     size_t cols_;              // Number of columns in the grid

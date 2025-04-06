@@ -53,24 +53,57 @@ TEST_CASE("Grid random initialization", "[Grid]") {
 // 1.3
 TEST_CASE("Grid initialization from file", "[Grid]") {
 
-    // Test 2: Load a provided file (e.g., glider.txt)
+    // Load a provided file
     Grid gridGlider("test/data/glider.txt");
-    // You can add more specific checks based on glider.txt content
 
-    // Test 3: Non-existent file should throw an exception
+    // Non-existent file should throw an exception
     REQUIRE_THROWS(Grid("test/data/nonexistent.txt"));
 
-    // Test 4: Invalid file format (create a temporary invalid file)
+    // Invalid file format 
     std::ofstream out("test/data/invalid.txt");
     out << "- x -" << std::endl;  // 'x' is an invalid character
     out << "- - -" << std::endl;
     out.close();
     REQUIRE_THROWS(Grid("test/data/invalid.txt"));
 
-    // Test 5: Inconsistent columns (create a temporary file with inconsistent columns)
+    // Inconsistent columns (create a temporary file with inconsistent columns)
     std::ofstream out2("test/data/inconsistent.txt");
     out2 << "- - -" << std::endl;
     out2 << "- -" << std::endl;  // Fewer columns than the first row
     out2.close();
     REQUIRE_THROWS(Grid("test/data/inconsistent.txt"));
+}
+
+// 1.4
+TEST_CASE("Grid count alive neighbours", "[Grid]") {
+  // Center cell with 3 alive neighbours 
+  Grid grid(5, 5);
+  grid.setCell(1, 2, true);  
+  grid.setCell(2, 1, true);  
+  grid.setCell(3, 1, true);  
+  // - - - - -
+  // - - o - -
+  // - o - - - 
+  // - o - - -
+  // - - - - -
+  REQUIRE(grid.countAliveNeighbours(2, 1) == 2);
+  REQUIRE(grid.countAliveNeighbours(2, 0) == 2);
+
+  // Cell with no alive neighbours
+  Grid emptyGrid(3, 3);
+  REQUIRE(emptyGrid.countAliveNeighbours(1, 1) == 0);
+
+  // Corner cell with 2 alive neighbours
+  Grid cornerGrid(3, 3);
+  cornerGrid.setCell(0, 1, true);  
+  cornerGrid.setCell(1, 0, true);  
+  cornerGrid.setCell(1, 1, true);  
+  // - o -
+  // o o -
+  // - - -
+  REQUIRE(cornerGrid.countAliveNeighbours(0, 0) == 3);
+
+  // Invalid position should throw an exception
+  REQUIRE_THROWS(grid.countAliveNeighbours(5, 0));
+  REQUIRE_THROWS(grid.countAliveNeighbours(0, 5));
 }
