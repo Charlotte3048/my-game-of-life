@@ -130,6 +130,30 @@ GameOfLifeLib/fast:
 	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f GolLib/source/CMakeFiles/GameOfLifeLib.dir/build.make GolLib/source/CMakeFiles/GameOfLifeLib.dir/build
 .PHONY : GameOfLifeLib/fast
 
+GameOfLife.o: GameOfLife.cpp.o
+.PHONY : GameOfLife.o
+
+# target to build an object file
+GameOfLife.cpp.o:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f GolLib/source/CMakeFiles/GameOfLifeLib.dir/build.make GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o
+.PHONY : GameOfLife.cpp.o
+
+GameOfLife.i: GameOfLife.cpp.i
+.PHONY : GameOfLife.i
+
+# target to preprocess a source file
+GameOfLife.cpp.i:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f GolLib/source/CMakeFiles/GameOfLifeLib.dir/build.make GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.i
+.PHONY : GameOfLife.cpp.i
+
+GameOfLife.s: GameOfLife.cpp.s
+.PHONY : GameOfLife.s
+
+# target to generate assembly for a file
+GameOfLife.cpp.s:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f GolLib/source/CMakeFiles/GameOfLifeLib.dir/build.make GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.s
+.PHONY : GameOfLife.cpp.s
+
 GolGrid.o: GolGrid.cpp.o
 .PHONY : GolGrid.o
 
@@ -163,6 +187,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... GameOfLifeLib"
+	@echo "... GameOfLife.o"
+	@echo "... GameOfLife.i"
+	@echo "... GameOfLife.s"
 	@echo "... GolGrid.o"
 	@echo "... GolGrid.i"
 	@echo "... GolGrid.s"

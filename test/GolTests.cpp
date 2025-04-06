@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_all.hpp>
 #include "GolGrid.h"
+#include "GameOfLife.h"
 
 using namespace Catch::Matchers;
 using namespace gol;
@@ -106,4 +107,50 @@ TEST_CASE("Grid count alive neighbours", "[Grid]") {
   // Invalid position should throw an exception
   REQUIRE_THROWS(grid.countAliveNeighbours(5, 0));
   REQUIRE_THROWS(grid.countAliveNeighbours(0, 5));
+}
+
+
+// 2.1
+TEST_CASE("Game of Life simulation", "[GameOfLife]") {
+  // Blinker pattern (oscillator with period 2)
+  // - - -
+  // o o o
+  // - - -
+  Grid blinker(3, 3);
+  blinker.setCell(1, 0, true);
+  blinker.setCell(1, 1, true);
+  blinker.setCell(1, 2, true);
+
+  GameOfLife game(blinker);
+  game.printGrid();  
+
+  // After one step, the blinker should become:
+  // - o -
+  // - o -
+  // - o -
+  game.takeStep();
+  Grid expectedBlinkerStep1(3, 3);
+  expectedBlinkerStep1.setCell(0, 1, true);
+  expectedBlinkerStep1.setCell(1, 1, true);
+  expectedBlinkerStep1.setCell(2, 1, true);
+  REQUIRE(game.getGrid().isEqual(expectedBlinkerStep1) == true);
+
+  // After another step, it should return to the original state
+  game.takeStep();
+  REQUIRE(game.getGrid().isEqual(blinker) == true);
+
+  // Still life (block pattern)
+  // Initial state:
+  // o o -
+  // o o -
+  // - - -
+  Grid block(3, 3);
+  block.setCell(0, 0, true);
+  block.setCell(0, 1, true);
+  block.setCell(1, 0, true);
+  block.setCell(1, 1, true);
+
+  GameOfLife gameBlock(block);
+  gameBlock.takeStep();
+  REQUIRE(gameBlock.getGrid().isEqual(block) == true);  // Block should remain unchanged
 }

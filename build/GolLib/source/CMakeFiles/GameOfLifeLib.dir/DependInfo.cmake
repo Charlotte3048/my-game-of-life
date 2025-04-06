@@ -8,6 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "/workspaces/COMP0210Assignment2/GolLib/source/GameOfLife.cpp" "GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o" "gcc" "GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o.d"
   "/workspaces/COMP0210Assignment2/GolLib/source/GolGrid.cpp" "GolLib/source/CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o" "gcc" "GolLib/source/CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o.d"
   )
 

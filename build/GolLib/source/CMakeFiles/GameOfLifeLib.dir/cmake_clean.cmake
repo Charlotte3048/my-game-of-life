@@ -1,4 +1,6 @@
 file(REMOVE_RECURSE
+  "CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o"
+  "CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o.d"
   "CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o"
   "CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o.d"
   "libGameOfLifeLib.a"

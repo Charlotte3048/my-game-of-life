@@ -278,4 +278,6 @@ test/CMakeFiles/GolTests.dir/GolTests.cpp.o: \
  /usr/include/aarch64-linux-gnu/c++/11/bits/basic_file.h \
  /usr/include/aarch64-linux-gnu/c++/11/bits/c++io.h \
  /usr/include/c++/11/bits/fstream.tcc /usr/include/c++/11/sstream \
- /usr/include/c++/11/bits/sstream.tcc
+ /usr/include/c++/11/bits/sstream.tcc \
+ /workspaces/COMP0210Assignment2/GolLib/include/GameOfLife.h \
+ /workspaces/COMP0210Assignment2/GolLib/include/GolGrid.h

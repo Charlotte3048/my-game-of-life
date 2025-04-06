@@ -83,17 +83,33 @@ GolLib/source/CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.s"
 	cd /workspaces/COMP0210Assignment2/build/GolLib/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /workspaces/COMP0210Assignment2/GolLib/source/GolGrid.cpp -o CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.s
 
+GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o: GolLib/source/CMakeFiles/GameOfLifeLib.dir/flags.make
+GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o: ../GolLib/source/GameOfLife.cpp
+GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o: GolLib/source/CMakeFiles/GameOfLifeLib.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/workspaces/COMP0210Assignment2/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o"
+	cd /workspaces/COMP0210Assignment2/build/GolLib/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o -MF CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o.d -o CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o -c /workspaces/COMP0210Assignment2/GolLib/source/GameOfLife.cpp
+
+GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.i"
+	cd /workspaces/COMP0210Assignment2/build/GolLib/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /workspaces/COMP0210Assignment2/GolLib/source/GameOfLife.cpp > CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.i
+
+GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.s"
+	cd /workspaces/COMP0210Assignment2/build/GolLib/source && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /workspaces/COMP0210Assignment2/GolLib/source/GameOfLife.cpp -o CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.s
+
 # Object files for target GameOfLifeLib
 GameOfLifeLib_OBJECTS = \
-"CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o"
+"CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o" \
+"CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o"
 
 # External object files for target GameOfLifeLib
 GameOfLifeLib_EXTERNAL_OBJECTS =
 
 GolLib/source/libGameOfLifeLib.a: GolLib/source/CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o
+GolLib/source/libGameOfLifeLib.a: GolLib/source/CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o
 GolLib/source/libGameOfLifeLib.a: GolLib/source/CMakeFiles/GameOfLifeLib.dir/build.make
 GolLib/source/libGameOfLifeLib.a: GolLib/source/CMakeFiles/GameOfLifeLib.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspaces/COMP0210Assignment2/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX static library libGameOfLifeLib.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/workspaces/COMP0210Assignment2/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX static library libGameOfLifeLib.a"
 	cd /workspaces/COMP0210Assignment2/build/GolLib/source && $(CMAKE_COMMAND) -P CMakeFiles/GameOfLifeLib.dir/cmake_clean_target.cmake
 	cd /workspaces/COMP0210Assignment2/build/GolLib/source && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/GameOfLifeLib.dir/link.txt --verbose=$(VERBOSE)
 
