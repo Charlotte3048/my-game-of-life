@@ -1,4 +1,4 @@
-# Respones
+# Responses
 
 ## 2.4 Running the application 
 ### Case i: Glider.txt for 26 Evolutions
