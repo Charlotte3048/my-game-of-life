@@ -6,10 +6,11 @@
 int main(int argc, char **argv) {
     // Variables to store command-line arguments
     std::string inputFile;
+    std::string outputFile;
     size_t rows = 0, cols = 0, numAliveCells = 0;
     unsigned int seed = 0;
     int generations = 0;
-    bool useFile = false, useRandom = false, useSeed = false;
+    bool useFile = false, useRandom = false, useSeed = false, saveOutput = false;
 
     // Parse command-line arguments
     for (int i = 1; i < argc; ++i) {
@@ -33,7 +34,7 @@ int main(int argc, char **argv) {
                 std::cerr << "Error: --file/-f requires a filename\n";
                 return 1;
             }
-            inputFile = argv[++i];
+            inputFile = "../../" + std::string(argv[++i]);
             useFile = true;
         }
         else if (arg == "--random" || arg == "-r") {
@@ -65,6 +66,14 @@ int main(int argc, char **argv) {
                 return 1;
             }
         }
+        else if (arg == "--output" || arg == "-o") {
+          if (i + 1 >= argc) {
+              std::cerr << "Error: --output/-o requires a filename\n";
+              return 1;
+          }
+          outputFile = argv[++i];
+          saveOutput = true;
+      }
         else {
             std::cerr << "Error: Unknown argument '" << arg << "'. Use --help or -h for usage.\n";
             return 1;
@@ -115,5 +124,26 @@ int main(int argc, char **argv) {
         game.printGrid();
     }
 
-    return 0;
+    // Save the final state to the output file if specified
+    if (saveOutput) {
+      // Prepend the output/ directory path 
+      std::string outputPath = "../../output/" + outputFile;
+      std::ofstream outFile(outputPath);
+      if (!outFile.is_open()) {
+          std::cerr << "Error: Unable to open output file: " << outputPath << "\n";
+          return 1;
+      }
+
+      const gol::Grid& finalGrid = game.getGrid();
+      for (size_t row = 0; row < finalGrid.getRows(); ++row) {
+          for (size_t col = 0; col < finalGrid.getCols(); ++col) {
+              outFile << (finalGrid.getCell(row, col) ? 'o' : '-') << ' ';
+          }
+          outFile << '\n';
+      }
+      outFile.close();
+      std::cout << "Final state saved to " << outputPath << "\n";
+  }
+
+  return 0;
 }
