@@ -137,7 +137,8 @@ int main(int argc, char **argv) {
       const gol::Grid& finalGrid = game.getGrid();
       for (size_t row = 0; row < finalGrid.getRows(); ++row) {
           for (size_t col = 0; col < finalGrid.getCols(); ++col) {
-              outFile << (finalGrid.getCell(row, col) ? 'o' : '-') << ' ';
+              outFile << (finalGrid.getCell(row, col) ? 'o' : '-');
+              if (col != cols - 1) outFile << ' ';
           }
           outFile << '\n';
       }

@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <cstdlib>
+#include <filesystem>
 
 int main(int argc, char** argv) {
     // Initialize MPI
@@ -49,6 +50,7 @@ int main(int argc, char** argv) {
                     return 1;
                 }
                 inputFile = "../../" + std::string(argv[++i]); // Adjust path for build/bin/
+
                 useFile = true;
             }
             else if (arg == "--random" || arg == "-r") {
@@ -412,12 +414,14 @@ int main(int argc, char** argv) {
         }
         for (size_t r = 0; r < rows; ++r) {
             for (size_t c = 0; c < cols; ++c) {
-                outFile << (finalGrid.getCell(r, c) ? 'o' : '-') << ' ';
+                outFile << (finalGrid.getCell(r, c) ? 'o' : '-');
+                if (c != cols - 1) outFile << ' ';
             }
             outFile << '\n';
         }
         
         outFile.close();
+        
     }
 
     // Finalize MPI
