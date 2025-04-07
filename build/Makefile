@@ -156,6 +156,19 @@ GolStillLifeFinder/fast:
 .PHONY : GolStillLifeFinder/fast
 
 #=============================================================================
+# Target rules for targets named GolSimulatorMPI
+
+# Build rule for target.
+GolSimulatorMPI: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 GolSimulatorMPI
+.PHONY : GolSimulatorMPI
+
+# fast build rule for target.
+GolSimulatorMPI/fast:
+	$(MAKE) $(MAKESILENT) -f app/CMakeFiles/GolSimulatorMPI.dir/build.make app/CMakeFiles/GolSimulatorMPI.dir/build
+.PHONY : GolSimulatorMPI/fast
+
+#=============================================================================
 # Target rules for targets named GolTests
 
 # Build rule for target.
@@ -192,6 +205,7 @@ help:
 	@echo "... GameOfLifeLib"
 	@echo "... GolBenchmarks"
 	@echo "... GolSimulator"
+	@echo "... GolSimulatorMPI"
 	@echo "... GolStillLifeFinder"
 	@echo "... GolTests"
 .PHONY : help

@@ -4,7 +4,8 @@
             "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${workspaceFolder}/GolLib/include"
+                "${workspaceFolder}/GolLib/include",
+                "/usr/lib/aarch64-linux-gnu/openmpi/include"
             ],
             "defines": [],
             "cStandard": "c17",

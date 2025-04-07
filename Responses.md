@@ -174,4 +174,68 @@ Info: Grid size: 1000x1000, Generations: 100, Initial alive cells: 200000
    - Recommended optimizing memory access and using dynamic scheduling to improve performance.
 
 
+## Part 4.1: Plan Your Implementation
 
+### Approach 1: 1D Row-wise Division
+- **Description**: Divide the grid into `P` horizontal strips, where each process handles `rows / P` rows of the grid.
+- **Division**:
+  - Grid size: `rows` × `cols`.
+  - Number of processes: `P`.
+  - Each process gets `rows / P` rows.
+  - Example: For a 1000×1000 grid with `P = 4`, each process handles 250 rows.
+- **Communication**:
+  - Each process needs the last row of the process above it and the first row of the process below it to compute the boundary rows of its subgrid.
+  - **Messages**:
+    - Each process (except the first and last) sends 2 messages: its first row to the previous process and its last row to the next process.
+    - Process 0 sends 1 message (to process 1), and process `P-1` sends 1 message (to process `P-2`).
+    - Total messages: `2P - 2`.
+  - **Size of Messages**:
+    - Each message is one row of `cols` cells.
+    - Assuming each cell is 1 byte (boolean), each message is `cols` bytes.
+    - Total data sent per process (except first/last): `2 * cols` bytes.
+  - **Total Communication**:
+    - Total data sent: `(2P - 2) * cols` bytes.
+  - **Example (1000×1000 grid, P = 4)**:
+    - Messages: `2 * 4 - 2 = 6`.
+    - Data per process: `2 * 1000 = 2000` bytes.
+    - Total data: `6 * 1000 = 6000` bytes.
+
+### Approach 2: 2D Block Division
+- **Description**: Divide the grid into a 2D grid of `Px × Py` blocks, where `P = Px * Py`. Each process handles a subgrid of size `(rows / Px) × (cols / Py)`.
+- **Division**:
+  - Grid size: `rows` × `cols`.
+  - Number of processes: `P = Px * Py`.
+  - Each process gets a subgrid of size `(rows / Px) × (cols / Py)`.
+  - Example: For a 1000×1000 grid with `P = 4`, use `Px = 2`, `Py = 2`. Each process handles a 500×500 subgrid.
+- **Communication**:
+  - Each process needs boundary data from up to 8 neighbors: up, down, left, right, and the four diagonal neighbors (for corner cells).
+  - **Messages**:
+    - Row exchanges: 2 messages (up and down, unless on boundary), each with `cols / Py` cells.
+    - Column exchanges: 2 messages (left and right, unless on boundary), each with `rows / Px` cells.
+    - Corner exchanges: 4 messages (diagonal neighbors), each with 1 cell.
+    - Total messages per process: Up to 8.
+    - Total messages across all processes: Approximately `8 * P` (some boundary processes send fewer).
+  - **Size of Messages**:
+    - Row messages: `cols / Py` bytes.
+    - Column messages: `rows / Px` bytes.
+    - Corner messages: 1 byte each.
+    - Total data per process (interior): `2 * (cols / Py) + 2 * (rows / Px) + 4` bytes.
+  - **Total Communication**:
+    - Total data sent: `P * [2 * (cols / Py) + 2 * (rows / Px) + 4]` bytes.
+  - **Example (1000×1000 grid, P = 4, Px = 2, Py = 2)**:
+    - Messages: `8 * 4 = 32` (approximate).
+    - Data per process: `2 * (1000 / 2) + 2 * (1000 / 2) + 4 = 2004` bytes.
+    - Total data: `4 * 2004 = 8016` bytes.
+
+### Comparison
+| **Approach**       | **Messages per Step** | **Data per Process**                     | **Total Data Sent**                     |
+|---------------------|-----------------------|------------------------------------------|-----------------------------------------|
+| 1D Row-wise         | `2P - 2`             | `2 * cols` bytes                        | `(2P - 2) * cols` bytes               |
+| 2D Block (Px×Py)    | `~8P`                | `2 * (cols / Py) + 2 * (rows / Px) + 4` bytes | `P * [2 * (cols / Py) + 2 * (rows / Px) + 4]` bytes |
+
+### Selected Approach: 1D Row-wise Division
+  - **Simplicity**: The 1D row-wise division is easier to implement, requiring communication only with up to 2 neighbors per process, compared to up to 8 neighbors in the 2D approach.
+  - **Fewer Messages**: The 1D approach sends fewer messages (`2P - 2` vs. `~8P`), reducing communication overhead, which is significant in distributed memory systems where communication is expensive.
+  - **Lower Communication Volume**: For a small number of processes (e.g., `P = 4`), the 1D approach sends less total data (6000 bytes vs. 8016 bytes in the example), making it more efficient.
+  - **Scalability**: The 1D approach scales well for a small number of processes and square grids. However, for very wide grids or a large number of processes, the 2D approach might be more efficient by distributing columns as well, reducing the per-process communication volume.
+  - **Conclusion**: Given the simplicity, fewer messages, and lower communication volume for typical grid sizes in this assignment, the 1D row-wise division is the preferred choice.

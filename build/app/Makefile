@@ -144,6 +144,20 @@ GolStillLifeFinder/fast:
 	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f app/CMakeFiles/GolStillLifeFinder.dir/build.make app/CMakeFiles/GolStillLifeFinder.dir/build
 .PHONY : GolStillLifeFinder/fast
 
+# Convenience name for target.
+app/CMakeFiles/GolSimulatorMPI.dir/rule:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 app/CMakeFiles/GolSimulatorMPI.dir/rule
+.PHONY : app/CMakeFiles/GolSimulatorMPI.dir/rule
+
+# Convenience name for target.
+GolSimulatorMPI: app/CMakeFiles/GolSimulatorMPI.dir/rule
+.PHONY : GolSimulatorMPI
+
+# fast build rule for target.
+GolSimulatorMPI/fast:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f app/CMakeFiles/GolSimulatorMPI.dir/build.make app/CMakeFiles/GolSimulatorMPI.dir/build
+.PHONY : GolSimulatorMPI/fast
+
 GolSimulator.o: GolSimulator.cpp.o
 .PHONY : GolSimulator.o
 
@@ -167,6 +181,30 @@ GolSimulator.s: GolSimulator.cpp.s
 GolSimulator.cpp.s:
 	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f app/CMakeFiles/GolSimulator.dir/build.make app/CMakeFiles/GolSimulator.dir/GolSimulator.cpp.s
 .PHONY : GolSimulator.cpp.s
+
+GolSimulatorMPI.o: GolSimulatorMPI.cpp.o
+.PHONY : GolSimulatorMPI.o
+
+# target to build an object file
+GolSimulatorMPI.cpp.o:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f app/CMakeFiles/GolSimulatorMPI.dir/build.make app/CMakeFiles/GolSimulatorMPI.dir/GolSimulatorMPI.cpp.o
+.PHONY : GolSimulatorMPI.cpp.o
+
+GolSimulatorMPI.i: GolSimulatorMPI.cpp.i
+.PHONY : GolSimulatorMPI.i
+
+# target to preprocess a source file
+GolSimulatorMPI.cpp.i:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f app/CMakeFiles/GolSimulatorMPI.dir/build.make app/CMakeFiles/GolSimulatorMPI.dir/GolSimulatorMPI.cpp.i
+.PHONY : GolSimulatorMPI.cpp.i
+
+GolSimulatorMPI.s: GolSimulatorMPI.cpp.s
+.PHONY : GolSimulatorMPI.s
+
+# target to generate assembly for a file
+GolSimulatorMPI.cpp.s:
+	cd /workspaces/COMP0210Assignment2/build && $(MAKE) $(MAKESILENT) -f app/CMakeFiles/GolSimulatorMPI.dir/build.make app/CMakeFiles/GolSimulatorMPI.dir/GolSimulatorMPI.cpp.s
+.PHONY : GolSimulatorMPI.cpp.s
 
 GolStillLifeFinder.o: GolStillLifeFinder.cpp.o
 .PHONY : GolStillLifeFinder.o
@@ -201,10 +239,14 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... GolSimulator"
+	@echo "... GolSimulatorMPI"
 	@echo "... GolStillLifeFinder"
 	@echo "... GolSimulator.o"
 	@echo "... GolSimulator.i"
 	@echo "... GolSimulator.s"
+	@echo "... GolSimulatorMPI.o"
+	@echo "... GolSimulatorMPI.i"
+	@echo "... GolSimulatorMPI.s"
 	@echo "... GolStillLifeFinder.o"
 	@echo "... GolStillLifeFinder.i"
 	@echo "... GolStillLifeFinder.s"

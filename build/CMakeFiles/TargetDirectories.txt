@@ -7,6 +7,7 @@
 /workspaces/COMP0210Assignment2/build/GolLib/source/CMakeFiles/rebuild_cache.dir
 /workspaces/COMP0210Assignment2/build/app/CMakeFiles/GolSimulator.dir
 /workspaces/COMP0210Assignment2/build/app/CMakeFiles/GolStillLifeFinder.dir
+/workspaces/COMP0210Assignment2/build/app/CMakeFiles/GolSimulatorMPI.dir
 /workspaces/COMP0210Assignment2/build/app/CMakeFiles/edit_cache.dir
 /workspaces/COMP0210Assignment2/build/app/CMakeFiles/rebuild_cache.dir
 /workspaces/COMP0210Assignment2/build/test/CMakeFiles/GolTests.dir

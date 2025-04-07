@@ -149,6 +149,7 @@ set(CMAKE_DEPEND_INFO_FILES
   "GolLib/source/CMakeFiles/GameOfLifeLib.dir/DependInfo.cmake"
   "app/CMakeFiles/GolSimulator.dir/DependInfo.cmake"
   "app/CMakeFiles/GolStillLifeFinder.dir/DependInfo.cmake"
+  "app/CMakeFiles/GolSimulatorMPI.dir/DependInfo.cmake"
   "test/CMakeFiles/GolTests.dir/DependInfo.cmake"
   "benchmark/CMakeFiles/GolBenchmarks.dir/DependInfo.cmake"
   )
