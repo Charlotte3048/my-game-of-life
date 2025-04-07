@@ -1,6 +1,7 @@
 # Responses
 
 ## Part 2.4 Running the application 
+The application must be executed from the `build/bin/` directory because the file paths in the code are relative to this directory.
 ### Case i: Glider.txt for 26 Evolutions
 **Command**:
 ```bash
@@ -251,6 +252,7 @@ Info: Grid size: 1000x1000, Generations: 100, Initial alive cells: 200000
 
 
 ## Part 4.5: Running the MPI application
+The MPI application must be executed from the `build/bin/` directory because the file paths in the code are relative to this directory.
 ### Case i: Glider.txt for 26 Evolutions
 **Command**:
 ```bash

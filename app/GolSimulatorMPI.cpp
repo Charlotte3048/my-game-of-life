@@ -421,7 +421,7 @@ int main(int argc, char** argv) {
         }
         
         outFile.close();
-        
+        std::cout << "Final state saved to " << outputFile << "\n";
     }
 
     // Finalize MPI
