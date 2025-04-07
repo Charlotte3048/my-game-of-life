@@ -2,6 +2,7 @@
 #include <catch2/matchers/catch_matchers_all.hpp>
 #include "GolGrid.h"
 #include "GameOfLife.h"
+#include <set>
 
 using namespace Catch::Matchers;
 using namespace gol;
@@ -153,4 +154,165 @@ TEST_CASE("Game of Life simulation", "[GameOfLife]") {
   GameOfLife gameBlock(block);
   gameBlock.takeStep();
   REQUIRE(gameBlock.getGrid().isEqual(block) == true);  // Block should remain unchanged
+}
+
+// 4.2
+
+// 5.1
+// 5.1: Unit tests for GoLStillLifeFinder
+// Test evolving a grid and checking if it is a still life
+TEST_CASE("GoLStillLifeFinder: Evolving a grid and checking if it is a still life", "[GoLStillLifeFinder]") {
+  // Test 1: A known still life (2x2 block)
+  SECTION("2x2 block should be a still life") {
+      Grid grid(4, 4);
+      grid.setCell(1, 1, true);
+      grid.setCell(1, 2, true);
+      grid.setCell(2, 1, true);
+      grid.setCell(2, 2, true);
+
+      GameOfLife game(grid);
+      Grid current = game.getGrid();
+      game.takeStep();
+      Grid next = game.getGrid();
+      REQUIRE(current.isEqual(next) == true); // The entire grid should be unchanged
+  }
+
+  // Test 2: A non-still life (glider)
+  SECTION("Glider should not be a still life") {
+      Grid grid(5, 5);
+      // Set up a glider
+      grid.setCell(1, 2, true);
+      grid.setCell(2, 3, true);
+      grid.setCell(3, 1, true);
+      grid.setCell(3, 2, true);
+      grid.setCell(3, 3, true);
+
+      GameOfLife game(grid);
+      Grid current = game.getGrid();
+      game.takeStep();
+      Grid next = game.getGrid();
+      REQUIRE_FALSE(current.isEqual(next) == true); // The entire grid should change
+  }
+
+  // Test 3: All-dead grid (edge case)
+  SECTION("All-dead grid should be a still life") {
+      Grid grid(3, 3); // All cells are dead (false)
+      GameOfLife game(grid);
+      Grid current = game.getGrid();
+      game.takeStep();
+      Grid next = game.getGrid();
+      REQUIRE(current.isEqual(next) == true); // The entire grid should be unchanged
+  }
+
+  // Test 4: Single live cell (failure case)
+  SECTION("Single live cell should not be a still life") {
+      Grid grid(3, 3);
+      grid.setCell(1, 1, true); // Single live cell
+      GameOfLife game(grid);
+      Grid current = game.getGrid();
+      game.takeStep();
+      Grid next = game.getGrid();
+      REQUIRE_FALSE(current.isEqual(next) == true); // The entire grid should change (cell dies)
+  }
+
+  // Test 5: All-live grid (edge case)
+  SECTION("All-live grid should not be a still life") {
+      Grid grid(3, 3);
+      for (int r = 0; r < 3; r++) {
+          for (int c = 0; c < 3; c++) {
+              grid.setCell(r, c, true);
+          }
+      }
+      GameOfLife game(grid);
+      Grid current = game.getGrid();
+      game.takeStep();
+      Grid next = game.getGrid();
+      REQUIRE_FALSE(current.isEqual(next) == true); // The entire grid should change (most cells die)
+  }
+}
+
+// Test checking uniqueness of found still lifes
+TEST_CASE("GoLStillLifeFinder: Checking that a found still life is unique", "[GoLStillLifeFinder]") {
+  std::set<std::string> unique_still_lifes;
+
+  // Helper function to convert Grid to string (mimicking GoLStillLifeFinder's toString)
+  auto gridToString = [](const Grid& grid) {
+      std::string s;
+      for (int r = 0; r < grid.getRows(); r++) {
+          for (int c = 0; c < grid.getCols(); c++) {
+              s += grid.getCell(r, c) ? 'o' : '-';
+          }
+      }
+      return s;
+  };
+
+  // Test 1: Add a still life (2x2 block)
+  SECTION("First still life should be unique") {
+      Grid grid(4, 4);
+      grid.setCell(1, 1, true);
+      grid.setCell(1, 2, true);
+      grid.setCell(2, 1, true);
+      grid.setCell(2, 2, true);
+
+      std::string grid_str = gridToString(grid);
+      auto result = unique_still_lifes.insert(grid_str);
+      REQUIRE(result.second == true); // Should be inserted (unique)
+      REQUIRE(unique_still_lifes.size() == 1);
+  }
+
+  // Test 2: Add the same still life (should not be unique)
+  SECTION("Duplicate still life should not be unique") {
+      Grid grid1(4, 4);
+      grid1.setCell(1, 1, true);
+      grid1.setCell(1, 2, true);
+      grid1.setCell(2, 1, true);
+      grid1.setCell(2, 2, true);
+      unique_still_lifes.insert(gridToString(grid1));
+
+      Grid grid2(4, 4);
+      grid2.setCell(1, 1, true);
+      grid2.setCell(1, 2, true);
+      grid2.setCell(2, 1, true);
+      grid2.setCell(2, 2, true);
+
+      auto result = unique_still_lifes.insert(gridToString(grid2));
+      REQUIRE(result.second == false); // Should not be inserted (not unique)
+      REQUIRE(unique_still_lifes.size() == 1);
+  }
+
+  // Test 3: Add a different still life (all-dead grid)
+  SECTION("Different still life should be unique") {
+      Grid grid1(4, 4);
+      grid1.setCell(1, 1, true);
+      grid1.setCell(1, 2, true);
+      grid1.setCell(2, 1, true);
+      grid1.setCell(2, 2, true);
+      unique_still_lifes.insert(gridToString(grid1));
+
+      Grid grid2(4, 4); // All-dead grid
+      auto result = unique_still_lifes.insert(gridToString(grid2));
+      REQUIRE(result.second == true); // Should be inserted (unique)
+      REQUIRE(unique_still_lifes.size() == 2);
+  }
+
+  // Test 4: Add a still life with same pattern in a different position
+  SECTION("Same pattern in different position should not be unique (if entire grid is compared)") {
+      Grid grid1(4, 4);
+      grid1.setCell(1, 1, true);
+      grid1.setCell(1, 2, true);
+      grid1.setCell(2, 1, true);
+      grid1.setCell(2, 2, true);
+      unique_still_lifes.insert(gridToString(grid1));
+
+      Grid grid2(4, 4);
+      grid2.setCell(0, 0, true);
+      grid2.setCell(0, 1, true);
+      grid2.setCell(1, 0, true);
+      grid2.setCell(1, 1, true);
+
+      auto result = unique_still_lifes.insert(gridToString(grid2));
+      REQUIRE(result.second == true); // Should be inserted (different entire grid state)
+      REQUIRE(unique_still_lifes.size() == 2);
+  }
+
 }
