@@ -11,7 +11,7 @@ void GameOfLife::takeStep() {
     // Create a new grid for the next state with the same dimensions
     Grid nextGrid(currentGrid_.getRows(), currentGrid_.getCols());
 
-    #pragma omp parallel for
+    #pragma omp parallel for collapse(2) schedule(static)
     for (size_t row = 0; row < currentGrid_.getRows(); ++row) {
         for (size_t col = 0; col < currentGrid_.getCols(); ++col) {
             // Count the number of alive neighbors
@@ -22,20 +22,16 @@ void GameOfLife::takeStep() {
 
             // Apply the Game of Life rules
             if (isAlive) {
-                // Rule 2: A live cell with 2 or 3 live neighbors stays alive
                 if (aliveNeighbors == 2 || aliveNeighbors == 3) {
                     nextGrid.setCell(row, col, true);
                 }
-                // Rule 3: A live cell with < 2 or > 3 live neighbors dies
                 else {
                     nextGrid.setCell(row, col, false);
                 }
             } else {
-                // Rule 1: A dead cell with exactly 3 live neighbors becomes alive
                 if (aliveNeighbors == 3) {
                     nextGrid.setCell(row, col, true);
                 }
-                // Otherwise, it stays dead
             }
         }
     }

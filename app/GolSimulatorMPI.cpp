@@ -312,17 +312,18 @@ int main(int argc, char** argv) {
         MPI_Request req[4];
         int reqCount = 0;
 
-        // Send top row to previous process and receive bottom ghost row
+        // Send top row to previous process and receive top ghost row from next process
         if (rank > 0) {
             MPI_Isend(sendTopRow.data(), cols, MPI_CHAR, rank - 1, 0, MPI_COMM_WORLD, &req[reqCount++]);
-            MPI_Irecv(bottomGhostRow.data(), cols, MPI_CHAR, rank - 1, 1, MPI_COMM_WORLD, &req[reqCount++]);
+            MPI_Irecv(topGhostRow.data(), cols, MPI_CHAR, rank - 1, 1, MPI_COMM_WORLD, &req[reqCount++]);
         }
 
-        // Send bottom row to next process and receive top ghost row
+        // Send bottom row to next process and receive bottom ghost row from previous process
         if (rank < size - 1) {
             MPI_Isend(sendBottomRow.data(), cols, MPI_CHAR, rank + 1, 1, MPI_COMM_WORLD, &req[reqCount++]);
-            MPI_Irecv(topGhostRow.data(), cols, MPI_CHAR, rank + 1, 0, MPI_COMM_WORLD, &req[reqCount++]);
+            MPI_Irecv(bottomGhostRow.data(), cols, MPI_CHAR, rank + 1, 0, MPI_COMM_WORLD, &req[reqCount++]);
         }
+
 
         // Wait for all communications to complete
         if (reqCount > 0) {
@@ -375,16 +376,7 @@ int main(int argc, char** argv) {
         MPI_Gatherv(localGridData.data(), localRows * cols, MPI_CHAR,
                     fullGridData.data(), sendcounts.data(), displs.data(), MPI_CHAR, 0, MPI_COMM_WORLD);
 
-        if (rank == 0) {
-            // Reconstruct the full grid for printing
-            gol::Grid printGrid(rows, cols);
-            for (size_t r = 0; r < rows; ++r) {
-                for (size_t c = 0; c < cols; ++c) {
-                    printGrid.setCell(r, c, fullGridData[r * cols + c] != 0);
-                }
-            }
-            printGrid.printGrid();
-        }
+    
         MPI_Barrier(MPI_COMM_WORLD);
     }
 
@@ -406,6 +398,12 @@ int main(int argc, char** argv) {
                 finalGrid.setCell(r, c, fullGridData[r * cols + c] != 0);
             }
         }
+
+        // Print the final grid to the terminal
+        std::cout << "\nFinal state (after " << generations << " generations):\n";
+        finalGrid.printGrid();
+        
+        // save to file
         std::ofstream outFile(outputFile);
         if (!outFile) {
             std::cerr << "Error: Unable to open output file: " << outputFile << "\n";
@@ -418,6 +416,7 @@ int main(int argc, char** argv) {
             }
             outFile << '\n';
         }
+        
         outFile.close();
     }
 
