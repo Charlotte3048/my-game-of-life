@@ -133,45 +133,54 @@ Final state saved to ../../output/random_7x7_4.txt
 ```bash
 Running benchmarks with the following numbers of threads: 1 2 4 8 
 Benchmarking GameOfLife takeStep with 1 threads.
-Time = 1.49188
+Time = 0.985487
 Info: Grid size: 1000x1000, Generations: 100, Initial alive cells: 200000
 Benchmarking GameOfLife takeStep with 2 threads.
-Time = 0.781068
+Time = 0.50694
 Info: Grid size: 1000x1000, Generations: 100, Initial alive cells: 200000
 Benchmarking GameOfLife takeStep with 4 threads.
-Time = 0.400328
+Time = 0.273359
 Info: Grid size: 1000x1000, Generations: 100, Initial alive cells: 200000
 Benchmarking GameOfLife takeStep with 8 threads.
-Time = 0.329877
+Time = 0.211379
 Info: Grid size: 1000x1000, Generations: 100, Initial alive cells: 200000
 ```
 ---
 
-### **Explanation of the Analysis**
-1. **Strong Scaling**:
-   - Calculated the speedup and efficiency for each thread count.
-   - Observed a very small speedup (1.03x), indicating poor scalability.
-   - Efficiency drops to 12.9% with 8 threads, showing that additional threads provide almost no benefit.
+### Analysis
 
-2. **Weak Scaling**:
-   - Not directly tested due to the fixed grid size, but discussed theoretically.
-   - Noted that weak scaling would likely also be poor due to the same underlying issues (e.g., memory contention).
+#### 1. Strong Scaling
+- **Speedup** and **Efficiency**:
+  | Threads | Time (s)  | Speedup | Efficiency |
+  |---------|-----------|---------|------------|
+  | 1       | 0.985487  | 1.00    | 100%       |
+  | 2       | 0.50694   | 1.94    | 97.2%      |
+  | 4       | 0.273359  | 3.60    | 90.1%      |
+  | 8       | 0.211379  | 4.66    | 58.3%      |
+- Speedup reaches 4.66x with 8 threads, but efficiency drops to 58.3%, showing diminishing returns.
 
-3. **Comparison with Expectations**:
-   - Expected linear speedup (e.g., 8x with 8 threads) but observed 4.52x with 8 threads.
-   - The results are close to ideal up to 4 threads (3.73x speedup) but show diminishing returns with 8 threads, which is expected due to overhead and contention.
+#### 2. Weak Scaling
+- Not directly tested (fixed grid size). Theoretically, weak scaling may also be limited by memory contention and OpenMP overhead, similar to strong scaling.
 
-4. **Explanations for Discrepancies**:
-   - **Amdahl’s Law**: Estimated that 89% of the computation is parallelizable, with a theoretical maximum speedup of 9.09x, which aligns with the observed 4.52x with 8 threads.
-   - **Memory Contention**: Highlighted that memory bandwidth becomes a bottleneck with 8 threads, reducing efficiency.
-   - **OpenMP Overhead**: Noted that thread management overhead impacts performance, especially with 8 threads.
-   - **False Sharing**: Suggested that cache contention may degrade performance with more threads.
-   - **System Limitations**: Considered that the system likely has 4 physical cores, so 8 threads involve hyper-threading, which provides limited benefits.
-   
-5. **Suggestions**:
-   - Proposed increasing the grid size to make the workload more parallel-friendly.
-   - Suggested reducing sequential overhead (e.g., reusing `nextGrid`).
-   - Recommended optimizing memory access and using dynamic scheduling to improve performance.
+#### 3. Comparison with Expectations
+- **Expected**: Linear speedup (e.g., 8x with 8 threads, time = 0.123186s).
+- **Observed**: 4.66x speedup with 8 threads, close to ideal up to 4 threads (3.60x), but sublinear with 8 threads due to overheads.
+
+#### 4. Explanations for Discrepancies
+- **Amdahl’s Law**: Estimated 10.24% sequential fraction, limiting maximum speedup to 9.77x. Observed 4.66x aligns with this.
+- **Memory Contention**: 8 threads cause memory bandwidth bottlenecks.
+- **OpenMP Overhead**: Thread management overhead increases with 8 threads.
+- **False Sharing**: Adjacent cell updates cause cache contention.
+- **System Limits**: Likely 4 physical cores; 8 threads use hyper-threading, offering limited gains.
+
+#### 5. Suggestions
+- Increase grid size (e.g., 2000×2000) to improve parallel workload.
+- Reuse `nextGrid` across generations to reduce sequential overhead.
+- Use `schedule(dynamic)` to balance workload:
+  ```cpp
+  #pragma omp parallel for collapse(2) schedule(dynamic, 16)
+  ```
+- Optimize memory access (e.g., process grid in blocks) to reduce contention and false sharing.
 
 
 ## Part 4.1: Plan Your Implementation
