@@ -1,6 +1,6 @@
 # Responses
 
-## Part 2.4 Running the application 
+## Part 2.4 Running the GolSimulator application 
 The application must be executed from the `build/bin/` directory because the file paths in the code are relative to this directory.
 ### Case i: Glider.txt for 26 Evolutions
 **Command**:
@@ -184,7 +184,7 @@ Info: Grid size: 1000x1000, Generations: 100, Initial alive cells: 200000
 - Optimize memory access (e.g., process grid in blocks) to reduce contention and false sharing.
 
 
-## Part 4.1: Plan Your Implementation
+## Part 4.1: Plan Your MPI Implementation
 
 ### Approach 1: 1D Row-wise Division
 - **Description**: Divide the grid into `P` horizontal strips, where each process handles `rows / P` rows of the grid.
@@ -493,7 +493,7 @@ diff ../../test/data/p138_oscillators.txt ../../output/p138_138_mpi.txt
 None, which indicates that the resulting grid after 138 evolutions is equivalent to the input.
 
 
-## Part 5.2: Applying Parallelisation
+## Part 5.2: Applying Parallelisation in GolStillLifeFinder
 
 **Implementation**:
 - Modified `GoLStillLifeFinder` to a parallel version using MPI.
