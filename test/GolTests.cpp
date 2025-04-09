@@ -7,6 +7,7 @@
 using namespace Catch::Matchers;
 using namespace gol;
 
+
 // 1.1
 TEST_CASE("Grid instantiation and basic operations", "[Grid]") {
     Grid grid(5, 5);
@@ -156,9 +157,296 @@ TEST_CASE("Game of Life simulation", "[GameOfLife]") {
   REQUIRE(gameBlock.getGrid().isEqual(block) == true);  // Block should remain unchanged
 }
 
-// 4.2
+// 4.2 Unit tests for GolSimulatorMPI
 
-// 5.1
+// Function declarations for tests
+// Calculate subgrid dimensions for a given rank
+void calculateSubgridDimensions(size_t totalRows, int size, int rank, size_t& localRows, size_t& startRow) {
+  size_t rowsPerProcess = totalRows / size;
+  size_t remainder = totalRows % size;
+  localRows = (rank < remainder) ? rowsPerProcess + 1 : rowsPerProcess;
+  startRow = (rank < remainder) ? rank * (rowsPerProcess + 1) : (remainder * (rowsPerProcess + 1) + (rank - remainder) * rowsPerProcess);
+}
+
+// Simulate MPI_Scatterv to distribute grid data to a specific rank
+std::vector<char> scatterGridData(const std::vector<char>& fullGridData, size_t totalRows, size_t cols, int size, int rank) {
+  size_t localRows, startRow;
+  calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+
+  std::vector<char> localGridData(localRows * cols);
+  for (size_t r = 0; r < localRows; ++r) {
+      for (size_t c = 0; c < cols; ++c) {
+          localGridData[r * cols + c] = fullGridData[(startRow + r) * cols + c];
+      }
+  }
+  return localGridData;
+}
+
+
+TEST_CASE("GolSimulatorMPI: Test subgrid dimensions", "[GolSimulatorMPI]") {
+    // Test Case 1: 10 rows, 4 processes (rows not evenly divisible)
+    SECTION("10 rows with 4 processes") {
+        size_t totalRows = 10;
+        int size = 4;
+        std::vector<size_t> allLocalRows(size);
+        std::vector<size_t> allStartRows(size);
+
+        // Calculate localRows and startRow for each rank
+        for (int rank = 0; rank < size; ++rank) {
+            size_t localRows, startRow;
+            calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+            allLocalRows[rank] = localRows;
+            allStartRows[rank] = startRow;
+        }
+
+        // Expected: rowsPerProcess = 2, remainder = 2
+        // Rank 0: localRows = 3, startRow = 0
+        // Rank 1: localRows = 3, startRow = 3
+        // Rank 2: localRows = 2, startRow = 6
+        // Rank 3: localRows = 2, startRow = 8
+        REQUIRE(allLocalRows[0] == 3);
+        REQUIRE(allStartRows[0] == 0);
+        REQUIRE(allLocalRows[1] == 3);
+        REQUIRE(allStartRows[1] == 3);
+        REQUIRE(allLocalRows[2] == 2);
+        REQUIRE(allStartRows[2] == 6);
+        REQUIRE(allLocalRows[3] == 2);
+        REQUIRE(allStartRows[3] == 8);
+
+        // Verify total rows
+        size_t totalLocalRows = std::accumulate(allLocalRows.begin(), allLocalRows.end(), static_cast<size_t>(0));
+        REQUIRE(totalLocalRows == totalRows);
+    }
+
+    // Test Case 2: 8 rows, 4 processes (rows evenly divisible)
+    SECTION("8 rows with 4 processes") {
+        size_t totalRows = 8;
+        int size = 4;
+        std::vector<size_t> allLocalRows(size);
+        std::vector<size_t> allStartRows(size);
+
+        for (int rank = 0; rank < size; ++rank) {
+            size_t localRows, startRow;
+            calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+            allLocalRows[rank] = localRows;
+            allStartRows[rank] = startRow;
+        }
+
+        // Expected: rowsPerProcess = 2, remainder = 0
+        // Rank 0: localRows = 2, startRow = 0
+        // Rank 1: localRows = 2, startRow = 2
+        // Rank 2: localRows = 2, startRow = 4
+        // Rank 3: localRows = 2, startRow = 6
+        REQUIRE(allLocalRows[0] == 2);
+        REQUIRE(allStartRows[0] == 0);
+        REQUIRE(allLocalRows[1] == 2);
+        REQUIRE(allStartRows[1] == 2);
+        REQUIRE(allLocalRows[2] == 2);
+        REQUIRE(allStartRows[2] == 4);
+        REQUIRE(allLocalRows[3] == 2);
+        REQUIRE(allStartRows[3] == 6);
+
+        size_t totalLocalRows = std::accumulate(allLocalRows.begin(), allLocalRows.end(), static_cast<size_t>(0));
+        REQUIRE(totalLocalRows == totalRows);
+    }
+
+    // Test Case 3: 5 rows, 2 processes (rows not evenly divisible)
+    SECTION("5 rows with 2 processes") {
+        size_t totalRows = 5;
+        int size = 2;
+        std::vector<size_t> allLocalRows(size);
+        std::vector<size_t> allStartRows(size);
+
+        for (int rank = 0; rank < size; ++rank) {
+            size_t localRows, startRow;
+            calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+            allLocalRows[rank] = localRows;
+            allStartRows[rank] = startRow;
+        }
+
+        // Expected: rowsPerProcess = 2, remainder = 1
+        // Rank 0: localRows = 3, startRow = 0
+        // Rank 1: localRows = 2, startRow = 3
+        REQUIRE(allLocalRows[0] == 3);
+        REQUIRE(allStartRows[0] == 0);
+        REQUIRE(allLocalRows[1] == 2);
+        REQUIRE(allStartRows[1] == 3);
+
+        size_t totalLocalRows = std::accumulate(allLocalRows.begin(), allLocalRows.end(), static_cast<size_t>(0));
+        REQUIRE(totalLocalRows == totalRows);
+    }
+
+    // Test Case 4: Edge case - 1 row, 3 processes
+    SECTION("1 row with 3 processes") {
+        size_t totalRows = 1;
+        int size = 3;
+        std::vector<size_t> allLocalRows(size);
+        std::vector<size_t> allStartRows(size);
+
+        for (int rank = 0; rank < size; ++rank) {
+            size_t localRows, startRow;
+            calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+            allLocalRows[rank] = localRows;
+            allStartRows[rank] = startRow;
+        }
+
+        // Expected: rowsPerProcess = 0, remainder = 1
+        // Rank 0: localRows = 1, startRow = 0
+        // Rank 1: localRows = 0, startRow = 1
+        // Rank 2: localRows = 0, startRow = 1
+        REQUIRE(allLocalRows[0] == 1);
+        REQUIRE(allStartRows[0] == 0);
+        REQUIRE(allLocalRows[1] == 0);
+        REQUIRE(allStartRows[1] == 1);
+        REQUIRE(allLocalRows[2] == 0);
+        REQUIRE(allStartRows[2] == 1);
+
+        size_t totalLocalRows = std::accumulate(allLocalRows.begin(), allLocalRows.end(), static_cast<size_t>(0));
+        REQUIRE(totalLocalRows == totalRows);
+    }
+}
+
+TEST_CASE("GolSimulatorMPI: Test subgrid correctness", "[GolSimulatorMPI]") {
+    // Test Case 1: 6x4 grid with 3 processes, random initialization
+    SECTION("6x4 grid with 3 processes, random initialization") {
+        size_t totalRows = 6;
+        size_t cols = 4;
+        int size = 3;
+
+        // Initialize a full grid with a pattern
+        gol::Grid fullGrid(totalRows, cols);
+        // Set a simple pattern
+        fullGrid.setCell(0, 0, true); // o - - -
+        fullGrid.setCell(1, 1, true); // - o - -
+        fullGrid.setCell(2, 2, true); // - - o -
+        fullGrid.setCell(3, 3, true); // - - - o
+        fullGrid.setCell(4, 0, true); // o - - -
+        fullGrid.setCell(5, 1, true); // - o - -
+
+        // Convert fullGrid to fullGridData
+        std::vector<char> fullGridData(totalRows * cols);
+        for (size_t r = 0; r < totalRows; ++r) {
+            for (size_t c = 0; c < cols; ++c) {
+                fullGridData[r * cols + c] = fullGrid.getCell(r, c) ? 1 : 0;
+            }
+        }
+
+        // Test each rank's subgrid
+        for (int rank = 0; rank < size; ++rank) {
+            // Get the expected subgrid data for this rank
+            size_t localRows, startRow;
+            calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+
+            // Simulate MPI_Scatterv
+            std::vector<char> localGridData = scatterGridData(fullGridData, totalRows, cols, size, rank);
+
+            // Create localGrid from scattered data
+            gol::Grid localGrid(localRows, cols);
+            for (size_t r = 0; r < localRows; ++r) {
+                for (size_t c = 0; c < cols; ++c) {
+                    localGrid.setCell(r, c, localGridData[r * cols + c] != 0);
+                }
+            }
+
+            // Compare with expected data from fullGrid
+            for (size_t r = 0; r < localRows; ++r) {
+                for (size_t c = 0; c < cols; ++c) {
+                    bool expected = fullGrid.getCell(startRow + r, c);
+                    bool actual = localGrid.getCell(r, c);
+                    REQUIRE(actual == expected);
+                }
+            }
+        }
+    }
+
+    // Test Case 2: 4x4 grid with 2 processes, file initialization (glider pattern)
+    SECTION("4x4 grid with 2 processes, file initialization (glider)") {
+        size_t totalRows = 4;
+        size_t cols = 4;
+        int size = 2;
+
+        // Initialize fullGrid with a glider pattern
+        gol::Grid fullGrid(totalRows, cols);
+        fullGrid.setCell(0, 1, true); // - o - -
+        fullGrid.setCell(1, 2, true); // - - o -
+        fullGrid.setCell(2, 0, true); // o - - -
+        fullGrid.setCell(2, 1, true); // - o - -
+        fullGrid.setCell(2, 2, true); // - - o -
+
+        // Convert fullGrid to fullGridData
+        std::vector<char> fullGridData(totalRows * cols);
+        for (size_t r = 0; r < totalRows; ++r) {
+            for (size_t c = 0; c < cols; ++c) {
+                fullGridData[r * cols + c] = fullGrid.getCell(r, c) ? 1 : 0;
+            }
+        }
+
+        // Test each rank's subgrid
+        for (int rank = 0; rank < size; ++rank) {
+            size_t localRows, startRow;
+            calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+
+            std::vector<char> localGridData = scatterGridData(fullGridData, totalRows, cols, size, rank);
+
+            gol::Grid localGrid(localRows, cols);
+            for (size_t r = 0; r < localRows; ++r) {
+                for (size_t c = 0; c < cols; ++c) {
+                    localGrid.setCell(r, c, localGridData[r * cols + c] != 0);
+                }
+            }
+
+            for (size_t r = 0; r < localRows; ++r) {
+                for (size_t c = 0; c < cols; ++c) {
+                    bool expected = fullGrid.getCell(startRow + r, c);
+                    bool actual = localGrid.getCell(r, c);
+                    REQUIRE(actual == expected);
+                }
+            }
+        }
+    }
+
+    // Test Case 3: Edge case - 1x4 grid with 2 processes
+    SECTION("1x4 grid with 2 processes") {
+        size_t totalRows = 1;
+        size_t cols = 4;
+        int size = 2;
+
+        gol::Grid fullGrid(totalRows, cols);
+        fullGrid.setCell(0, 0, true); // o - - -
+        fullGrid.setCell(0, 2, true); // - - o -
+
+        std::vector<char> fullGridData(totalRows * cols);
+        for (size_t r = 0; r < totalRows; ++r) {
+            for (size_t c = 0; c < cols; ++c) {
+                fullGridData[r * cols + c] = fullGrid.getCell(r, c) ? 1 : 0;
+            }
+        }
+
+        for (int rank = 0; rank < size; ++rank) {
+            size_t localRows, startRow;
+            calculateSubgridDimensions(totalRows, size, rank, localRows, startRow);
+
+            std::vector<char> localGridData = scatterGridData(fullGridData, totalRows, cols, size, rank);
+
+            gol::Grid localGrid(localRows, cols);
+            for (size_t r = 0; r < localRows; ++r) {
+                for (size_t c = 0; c < cols; ++c) {
+                    localGrid.setCell(r, c, localGridData[r * cols + c] != 0);
+                }
+            }
+
+            for (size_t r = 0; r < localRows; ++r) {
+                for (size_t c = 0; c < cols; ++c) {
+                    bool expected = fullGrid.getCell(startRow + r, c);
+                    bool actual = localGrid.getCell(r, c);
+                    REQUIRE(actual == expected);
+                }
+            }
+        }
+    }
+}
+
+
 // 5.1: Unit tests for GoLStillLifeFinder
 // Test evolving a grid and checking if it is a still life
 TEST_CASE("GoLStillLifeFinder: Evolving a grid and checking if it is a still life", "[GoLStillLifeFinder]") {
