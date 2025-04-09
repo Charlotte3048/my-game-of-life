@@ -318,7 +318,7 @@ diff ../../output/random_7x7_4_mpi.txt ../../output/random_7x7_4.txt
 ```
 
 **Output**:
-none, which indicates that MPI application has the same output as the non-parallel app according to random seed 42.
+None, which indicates that MPI application has the same output as the non-parallel app according to random seed 42.
 
 
 
@@ -491,3 +491,139 @@ diff ../../test/data/p138_oscillators.txt ../../output/p138_138_mpi.txt
 ```
 **Output**:
 None, which indicates that the resulting grid after 138 evolutions is equivalent to the input.
+
+
+## Part 5.2: Applying Parallelisation
+
+**Implementation**:
+- Modified `GoLStillLifeFinder` to a parallel version using MPI.
+- **Task Distribution**:
+  - Total trials (`max_trials`) are evenly divided among all processes.
+  - Each process runs its own trials independently, generating random grids using a unique seed (`seed + rank`).
+- **Communication**:
+  - Each process sends found still lifes to the lead process (rank 0) using `MPI_Isend` with tag `TAG_STILL_LIFE`.
+  - Each process sends a done message to the lead process using `MPI_Isend` with tag `TAG_DONE` when it finishes its trials.
+  - Lead process uses `MPI_Probe` and `MPI_Recv` to dynamically receive messages.
+- **Lead Process**:
+  - Collects still lifes, checks uniqueness using a `set<string>`, and prints unique still lifes.
+  - Tracks the number of processes that have finished and the total trials completed.
+  - Terminates when either the target number of unique still lifes is reached or all processes have completed their trials.
+- **Reproducibility**:
+  - Ensured each process generates different random grids by adjusting the seed with the process rank.
+  - Behavior of each process is reproducible if a seed is specified.
+
+**Test Case: Finding Three Still Lifes with 4 Processes**
+- **Command**:
+  ```bash
+  mpirun -np 4 ./GoLStillLifeFinder --random 4 4 4 --stillLifes 3 --trials 10 --generations 20 --seed 20
+  ```
+- **Output**:
+  ```bash
+  Process 0 - Trial 1:
+  Initial state:
+  - - o o 
+  - - o - 
+  o - - - 
+  - - - - 
+  Found a still life at generation 5:
+  - - - - 
+  - - - - 
+  - - - - 
+  - - - - 
+
+  Process 0 - Trial 2:
+  Initial state:
+  - - o o 
+  - - o - 
+  - - - - 
+  - - - o 
+  Found a still life at generation 1:
+  - - o o 
+  - - o o 
+  - - - - 
+  - - - - 
+
+  Process 0 - Trial 3:
+  Initial state:
+  - - - - 
+  - - o - 
+  - - o - 
+  o - - o 
+  No still life found after 20 generations.
+
+  Unique still life found by process 0:
+  - - - - 
+  - - - - 
+  - - - - 
+  - - - - 
+
+  Unique still life found by process 0:
+  - - o o 
+  - - o o 
+  - - - - 
+  - - - - 
+
+  Unique still life found by process 3:
+  - - - - 
+  o o - - 
+  o o - - 
+  - - - - 
+
+  Summary:
+  Total trials: 3
+  Unique still lifes found: 3
+  Target number of still lifes reached.
+  ```
+
+
+### Screenshot of Still Lifes
+![Screenshot of found still lifes](output/still_lifes.png "Still Lifes on a 4x4 Grid")
+
+### Analysis of Still Lifes on a 4×4 Grid
+
+- **Total Unique Still Lifes Found**: 3
+- **Possible Other Still Lifes**:
+  - **Tub**:
+    ```
+    - o - -
+    o - o -
+    - o - -
+    - - - -
+    ```
+  - **Boat**:
+    ```
+    o o - -
+    o - o -
+    - o - -
+    - - - -
+    ```
+  - **Ship**:
+    ```
+    o o - -
+    o - o -
+    - o o -
+    - - - -
+    ```
+  - **Loaf**:
+    ```
+    - o - -
+    o - o -
+    - o o -
+    - - - -
+    ```
+  - **Beehive**:
+    ```
+    - o o -
+    o - - o
+    - o o -
+    - - - -
+    ```
+- **Impact of Periodic Boundary Conditions**:
+  - The program uses periodic boundary conditions, meaning the grid wraps around (e.g., the left neighbor of (0,0) is (0,3)).
+  - This can create still lifes that wouldn't exist in an infinite grid. For example, the third still life found may rely on the periodic boundaries to remain stable.
+- **Likelihood of Finding More Still Lifes**:
+  - The program found 3 unique still lifes, but there are likely more (e.g., Tub, Boat, Ship, Loaf).
+  - Increasing `max_trials` or trying different `num_cells` values (e.g., 2, 4, 6) could help find additional still lifes.
+  - Some still lifes may require specific initial configurations that are unlikely to occur through random initialization.
+
+

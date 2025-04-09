@@ -2,12 +2,17 @@
     "cSpell.words": [
         "Amdahl’s",
         "Golsimulator",
+        "Isend",
+        "Lifes",
         "Makefiles",
+        "mpirun",
         "neighbouring",
         "neighbours",
         "numthreads",
+        "Parallelisation",
         "parallelizable",
-        "subgrid"
+        "subgrid",
+        "sublinear"
     ],
     "files.associations": {
         "array": "cpp",
