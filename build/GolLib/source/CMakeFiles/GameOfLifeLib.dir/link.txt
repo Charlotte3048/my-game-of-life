@@ -1,2 +1,0 @@
-/usr/bin/ar qc libGameOfLifeLib.a CMakeFiles/GameOfLifeLib.dir/GolGrid.cpp.o CMakeFiles/GameOfLifeLib.dir/GameOfLife.cpp.o
-/usr/bin/ranlib libGameOfLifeLib.a
