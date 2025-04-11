@@ -64,57 +64,61 @@ Final state saved to ../../output/glider_26.txt
 ### Case ii - 7x7 Grid with Random Initial Cells (15 Alive) for 4 Evolutions2
 **Command**:
 ```bash
-./Golsimulator --random 7 7 15 --seed 42 --generations 4 --output random_7x7_4.txt
+./Golsimulator --random 7 7 15 --seed 20 --generations 4 --output random_7x7_4.txt
 ```
 **Output**:
 ```bash
 Initial state:
-o - - o - - - 
-o - - o o - o 
-- - - - o o - 
-- - - - - - - 
-- o - - o - - 
+o - - - o - o 
+- - - o - o - 
+- - - - o - - 
+o - - - - - - 
 - - - - - o o 
-- o o - - o - 
+- - o o o o o 
+- - - - - - o 
+
 ----------
 Generation 1:
-- - - o o - - 
-- - - o - - - 
-- - - o o o - 
 - - - - o o - 
+- - - o - o - 
+- - - - o - - 
 - - - - - o - 
-- o o - o o o 
-- - - - - o o 
+- - - o - - o 
+- - - o o - - 
+- - - o o - o 
+
 ----------
 Generation 2:
-- - - o o - - 
-- - o - - o - 
+- - - - o o - 
 - - - o - o - 
-- - - o - - o 
-- - - o - - - 
-- - - - o - - 
-- - - - o - o 
+- - - - o o - 
+- - - - o o - 
+- - - o - o - 
+- - o - - - - 
+- - - o o o - 
+
 ----------
 Generation 3:
-- - - o o - - 
+- - - - o o - 
+- - - o - - o 
+- - - o - - o 
+- - - o - - o 
+- - - o - o - 
 - - o - - o - 
-- - o o - o o 
-- - o o - - - 
 - - - o o - - 
-- - - o o o - 
-- - - - - o - 
+
 ----------
 Generation 4:
+- - - - o o - 
+- - - o - - o 
+- - o o o o o 
+- - o o - o o 
+- - o o - o o 
+- - o - - o - 
 - - - o o - - 
-- - o - - o o 
-- o - - - o o 
-- - - - - o - 
-- - - - - o - 
-- - - o - o - 
-- - - - - o - 
+
 ----------
 Final state saved to ../../output/random_7x7_4.txt
-
 ```
 
 ---
@@ -288,27 +292,30 @@ Final state (after 26 generations):
 ### Case ii: 7×7 Grid with Same Seed 42 as Section 2.4
 **Command**:
 ```bash
-mpirun -np 4 ./GolSimulatorMPI --random 7 7 15 --seed 42 --generations 4 --output random_7x7_4_mpi.txt
+mpirun -np 4 ./GolSimulatorMPI --random 7 7 15 --seed 20 --generations 4 --output random_7x7_4_mpi.txt
 ```
 **Output**:
 ```bash
 Initial state:
-o - - o - - - 
-o - - o o - o 
-- - - - o o - 
-- - - - - - - 
-- o - - o - - 
+o - - - o - o 
+- - - o - o - 
+- - - - o - - 
+o - - - - - - 
 - - - - - o o 
-- o o - - o - 
+- - o o o o o 
+- - - - - - o 
+
 
 Final state (after 4 generations):
+- - - - o o - 
+- - - o - - o 
+- - o o o o o 
+- - o o - o o 
+- - o o - o o 
+- - o - - o - 
 - - - o o - - 
-- - o - - o o 
-- o - - - o o 
-- - - - - o - 
-- - - - - o - 
-- - - o - o - 
-- - - - - o - 
+
+Final state saved to ../../output/random_7x7_4_mpi.txt
 ```
 
 Verify MPI application has the same output as the non-parallel app:

@@ -5,7 +5,7 @@
 ## Overview
 This project implements Conway's Game of Life, a cellular automaton simulation, as part of the COMP0210 assignment. The project includes a library (`GolLib`) for the Game of Life logic, multiple command-line applications (`GolSimulator`, `GolSimulatorMPI`, `GolStillLifeFinder`, and `GolBenchmarks`) to run simulations and benchmarks, and tests to verify the implementation. The applications allow users to simulate the Game of Life using either a predefined grid from a file or a randomly generated grid, with options to specify the number of generations, save the final state to a file, find still life patterns in parallel, and benchmark the performance of the simulation with varying thread counts.
 
-The project has been developed up to Part 5.3 of the assignment, with an additional `benchmark` section for performance evaluation, which includes:
+The project has been developed up to Part 5.3 of the assignment, which includes:
 - Command-line interface (CLI) for running simulations (`GolSimulator`).
 - Support for loading grids from files (e.g., `test/data/glider.txt`).
 - Support for generating random grids with a specified seed.
@@ -96,7 +96,7 @@ The `GolSimulator` application is a command-line tool that runs Game of Life sim
 4. **Run with Random Initialization**:
    To run the simulation with a 7x7 grid, 15 randomly placed alive cells (using seed 42), for 4 generations, and save the final state to `output/random_7x7_4.txt`:
    ```bash
-   ./GolSimulator --random 7 7 15 --seed 42 --generations 4 --output random_7x7_4.txt
+   ./GolSimulator --random 7 7 15 --seed 20 --generations 4 --output random_7x7_4.txt
    ```
    - The application will print the initial state and each generation to the console.
    - The final state will be saved to `output/random_7x7_4.txt`.
@@ -158,7 +158,7 @@ The `GolSimulatorMPI` application is a parallel command-line tool that runs Game
 4. **Run with Random Initialization**:
    To run the simulation with a 7x7 grid, 15 randomly placed alive cells (using seed 42), for 4 generations using 4 processes, and save the final state to `output/random_7x7_4_mpi.txt`:
    ```bash
-   mpirun -np 4 ./GolSimulatorMPI --random 7 7 15 --seed 42 --generations 4 --output random_7x7_4_mpi.txt
+   mpirun -np 4 ./GolSimulatorMPI --random 7 7 15 --seed 20 --generations 4 --output random_7x7_4_mpi.txt
    ```
    - The application will print the initial state and the final state (after 4 generations) to the console from rank 0.
    - The final state will be saved to `output/random_7x7_4_mpi.txt`.
